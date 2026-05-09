@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Quiz — B1/B2 English</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --p1: #b07fff;
+    --p2: #d4aaff;
+    --p3: #7c3aed;
+    --p4: #3b0764;
+    --black: #000000;
+    --surface: #0d0d0d;
+    --surface2: #161616;
+    --border: rgba(176,127,255,0.18);
+    --border-bright: rgba(176,127,255,0.55);
+    --white: #ffffff;
+    --muted: rgba(212,170,255,0.45);
+    --correct: #4ade80;
+    --wrong: #f87171;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle noise texture overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events:none;
+    z-index:0;
+    opacity:0.6;
+  }
+
+  /* Left accent stripe */
+  body::after {
+    content:'';
+    position:fixed;
+    left:0; top:0; bottom:0;
+    width:3px;
+    background: linear-gradient(180deg, transparent 0%, var(--p3) 30%, var(--p1) 70%, transparent 100%);
+    pointer-events:none;
+    z-index:10;
+  }
+
+  .container {
+    position:relative;
+    z-index:1;
+    max-width:900px;
+    margin:0 auto;
+    padding:0 28px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 56px 0 44px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .header-left {}
+
+  header .eyebrow {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--p1);
+    margin-bottom: 10px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(42px, 8vw, 82px);
+    line-height: 0.95;
+    color: var(--white);
+    letter-spacing: -1px;
+  }
+
+  header h1 span {
+    color: var(--p1);
+    font-style: normal;
+  }
+
+  .header-meta {
+    text-align: right;
+  }
+
+  .header-meta p {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    line-height: 2;
+  }
+
+  /* ── STATS ── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 36px;
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 18px 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .stat::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 20%; right: 20%;
+    height: 1px;
+    background: transparent;
+  }
+
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--p1);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 5px;
+    display: block;
+  }
+
+  /* ── MODE TABS ── */
+  .modes {
+    display: flex;
+    gap: 0;
+    margin-bottom: 36px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 12px 8px;
+    background: var(--surface);
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-btn:last-child { border-right: none; }
+  .mode-btn:hover { background: var(--surface2); color: var(--p2); }
+  .mode-btn.active {
+    background: var(--p3);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* ── FLASHCARD ── */
+  #flashcard-mode { display:block; }
+  #quiz-mode, #match-mode, #browse-mode, #add-mode { display:none; }
+
+  .card-wrap {
+    position: relative;
+    height: 300px;
+    margin-bottom: 28px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    position:relative; width:100%; height:100%;
+  }
+
+  .card-face {
+    position:absolute; inset:0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    padding: 36px;
+    text-align:center;
+    overflow: hidden;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  /* Corner decoration */
+  .card-face::before {
+    content:'';
+    position:absolute;
+    top:-60px; right:-60px;
+    width:180px; height:180px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .card-face::after {
+    content:'';
+    position:absolute;
+    bottom:-40px; left:-40px;
+    width:120px; height:120px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(176,127,255,0.08) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .card-front {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 2;
+    transform: scale(1);
+  }
+
+  .card-back {
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+    transform: scale(0.96);
+    background: var(--surface2);
+    border-color: var(--border-bright);
+  }
+
+  .card-wrap.flipped .card-front {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96);
+  }
+
+  .card-wrap.flipped .card-back {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1);
+  }
+
+  .card-hint {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    position: relative;
+    z-index:1;
+  }
+
+  .card-word {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(36px, 7vw, 64px);
+    color: var(--white);
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 10px;
+    position: relative;
+    z-index:1;
+  }
+
+  .card-translation {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(24px, 5vw, 44px);
+    font-weight: 700;
+    color: var(--p1);
+    margin-bottom: 14px;
+    position: relative;
+    z-index:1;
+  }
+
+  .card-definition {
+    font-size: 14px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    line-height: 1.7;
+    max-width: 500px;
+    position: relative;
+    z-index:1;
+  }
+
+  .card-controls {
+    display:flex; gap:10px;
+    align-items:center; justify-content:center;
+    margin-bottom: 14px;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--p2);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.18s;
+  }
+
+  .btn:hover {
+    background: var(--p3);
+    border-color: var(--p3);
+    color: #fff;
+  }
+
+  .btn.primary {
+    background: var(--p3);
+    border-color: var(--p3);
+    color: #fff;
+  }
+
+  .btn.primary:hover { background: var(--p4); border-color: var(--p4); }
+
+  .card-counter {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 2px;
+    padding: 0 18px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width:100%; height:2px;
+    background: var(--surface2);
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height:100%;
+    background: linear-gradient(90deg, var(--p3), var(--p1));
+    transition: width 0.35s ease;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-question {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--p3);
+    border-radius: 4px;
+    padding: 44px 32px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .quiz-sub {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .quiz-word {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(32px, 6vw, 56px);
+    color: var(--white);
+    letter-spacing: -1px;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: rgba(255,255,255,0.75);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    padding: 16px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: left;
+  }
+
+  .quiz-opt:hover { border-color: var(--p1); color: var(--white); background: rgba(124,58,237,0.1); }
+  .quiz-opt.correct { border-color: var(--correct); background: rgba(74,222,128,0.1); color: var(--correct); }
+  .quiz-opt.wrong { border-color: var(--wrong); background: rgba(248,113,113,0.1); color: var(--wrong); }
+  .quiz-opt:disabled { cursor: not-allowed; }
+
+  .quiz-result {
+    text-align:center;
+    padding: 18px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    min-height: 52px;
+  }
+
+  .quiz-result.correct { color: var(--correct); }
+  .quiz-result.wrong { color: var(--wrong); }
+
+  /* ── MATCH ── */
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .match-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px 12px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    word-break: break-word;
+    user-select: none;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .match-card:hover { border-color: var(--p1); color: var(--white); }
+  .match-card.selected { border-color: var(--p1); background: rgba(176,127,255,0.12); color: var(--p2); font-weight:500; }
+  .match-card.matched { border-color: var(--correct); background: rgba(74,222,128,0.07); color: var(--correct); pointer-events:none; opacity:0.55; }
+  .match-card.wrong-flash { border-color: var(--wrong); animation: shake 0.35s; }
+
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-4px)}
+    75%{transform:translateX(4px)}
+  }
+
+  /* ── BROWSE ── */
+  .search-input {
+    width:100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--p1); }
+  .search-input::placeholder { color: var(--muted); }
+
+  .word-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  @media (max-width:520px) {
+    .word-list { grid-template-columns:1fr; }
+    .quiz-options { grid-template-columns:1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    header { flex-direction:column; align-items:flex-start; }
+    .header-meta { text-align:left; }
+  }
+
+  .word-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction:column;
+    gap: 3px;
+    transition: border-color 0.18s;
+  }
+
+  .word-item:hover { border-color: var(--border-bright); }
+
+  .word-item .en {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--white);
+  }
+
+  .word-item .ua {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--p1);
+  }
+
+  .word-item .def {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-top: 2px;
+  }
+
+  /* Result screen */
+  .result-screen {
+    text-align:center;
+    padding: 64px 30px;
+    display:none;
+  }
+
+  .result-screen h2 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--p1);
+    margin-bottom: 10px;
+  }
+
+  .result-screen p {
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  /* ── ADD WORD MODE ── */
+  #add-mode { display: none; }
+
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--p3);
+    border-radius: 4px;
+    padding: 28px 28px 24px;
+    margin-bottom: 28px;
+  }
+
+  .add-form-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--p2);
+    margin-bottom: 20px;
+  }
+
+  .add-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .field-group--full { grid-column: 1 / -1; }
+
+  .field-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  .field-input {
+    width: 100%;
+    background: var(--black);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 11px 14px;
+    outline: none;
+    transition: border-color 0.18s;
+  }
+
+  .field-input:focus { border-color: var(--p1); }
+  .field-input::placeholder { color: rgba(176,127,255,0.25); }
+
+  .add-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .add-msg {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .add-msg.ok { color: var(--correct); }
+  .add-msg.err { color: var(--wrong); }
+
+  .custom-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .custom-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .custom-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .custom-count {
+    background: var(--p3);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .btn-danger {
+    border-color: rgba(248,113,113,0.4);
+    color: var(--wrong);
+    font-size: 12px;
+    padding: 7px 16px;
+  }
+
+  .btn-danger:hover {
+    background: rgba(248,113,113,0.15);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .custom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .custom-list::-webkit-scrollbar { width: 3px; }
+  .custom-list::-webkit-scrollbar-track { background: transparent; }
+  .custom-list::-webkit-scrollbar-thumb { background: var(--p3); border-radius: 2px; }
+
+  .custom-empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 36px 0;
+    font-style: italic;
+  }
+
+  .custom-word-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.18s;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity:0; transform: translateY(-6px); }
+    to { opacity:1; transform: translateY(0); }
+  }
+
+  .custom-word-item:hover { border-color: var(--border-bright); }
+
+  .custom-word-info { flex: 1; min-width: 0; }
+
+  .custom-word-en {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--white);
+  }
+
+  .custom-word-ua {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--p1);
+    margin-top: 2px;
+  }
+
+  .custom-word-def {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .delete-btn {
+    background: none;
+    border: 1px solid transparent;
+    color: rgba(248,113,113,0.4);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 3px;
+    flex-shrink: 0;
+    transition: all 0.18s;
+    line-height: 1;
+  }
+
+  .delete-btn:hover {
+    color: var(--wrong);
+    border-color: rgba(248,113,113,0.3);
+    background: rgba(248,113,113,0.08);
+  }
+
+  @media (max-width: 520px) {
+    .add-fields { grid-template-columns: 1fr; }
+    .field-group--full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="header-left">
+      <div class="eyebrow">B1 · B2 · English Vocabulary</div>
+      <h1><em>Vocab</em><br><span>Quiz</span></h1>
+    </div>
+    <div class="header-meta">
+      <p>150 слів</p>
+      <p>4 режими</p>
+      <p>флеш-картки</p>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val" id="stat-total">150</span>
+      <span class="stat-lbl">Всього</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="stat-seen">0</span>
+      <span class="stat-lbl">Вивчено</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="stat-score">—</span>
+      <span class="stat-lbl">Квіз</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val" id="stat-streak">0</span>
+      <span class="stat-lbl">Серія</span>
+    </div>
+  </div>
+
+  <div class="modes">
+    <button class="mode-btn active" onclick="switchMode('flashcard')">⚡ Картки</button>
+    <button class="mode-btn" onclick="switchMode('quiz')">🎯 Квіз</button>
+    <button class="mode-btn" onclick="switchMode('match')">🔗 Матч</button>
+    <button class="mode-btn" onclick="switchMode('browse')">📖 Список</button>
+    <button class="mode-btn" onclick="switchMode('add')">＋ Додати</button>
+  </div>
+
+  <!-- FLASHCARD MODE -->
+  <div id="flashcard-mode">
+    <div class="progress-bar"><div class="progress-fill" id="fc-progress"></div></div>
+    <div class="card-wrap" id="fc-card" onclick="flipCard()">
+      <div class="card-inner" id="fc-inner">
+        <div class="card-face card-front">
+          <div class="card-hint">натисни щоб перевернути</div>
+          <div class="card-word" id="fc-word">—</div>
+          <div class="card-definition" id="fc-def"></div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-hint">переклад</div>
+          <div class="card-translation" id="fc-trans">—</div>
+          <div class="card-definition" id="fc-def2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-controls">
+      <button class="btn" onclick="prevCard()">← Назад</button>
+      <span class="card-counter" id="fc-counter">1 / 150</span>
+      <button class="btn primary" onclick="nextCard()">Далі →</button>
+    </div>
+    <div style="text-align:center;margin-top:16px;display:flex;gap:10px;justify-content:center;">
+      <button class="btn" onclick="shuffleCards()">🔀 Перемішати</button>
+      <button class="btn" onclick="resetCards()">↺ Спочатку</button>
+    </div>
+  </div>
+
+  <!-- QUIZ MODE -->
+  <div id="quiz-mode">
+    <div class="progress-bar"><div class="progress-fill" id="qz-progress"></div></div>
+    <div class="quiz-question">
+      <div class="quiz-sub">Що означає це слово?</div>
+      <div class="quiz-word" id="qz-word">—</div>
+    </div>
+    <div class="quiz-options" id="qz-options"></div>
+    <div class="quiz-result" id="qz-result"></div>
+    <div style="text-align:center;">
+      <button class="btn" onclick="nextQuiz()" id="qz-next" style="display:none">Наступне →</button>
+    </div>
+    <div class="result-screen" id="qz-done">
+      <div class="divider"></div>
+      <h2 id="qz-score-text">—</h2>
+      <p id="qz-score-sub">результат квізу</p>
+      <button class="btn primary" onclick="startQuiz()">Ще раз</button>
+    </div>
+  </div>
+
+  <!-- MATCH MODE -->
+  <div id="match-mode">
+    <p style="color:var(--gray);font-size:12px;letter-spacing:1px;margin-bottom:16px;">З'єднай слово з перекладом</p>
+    <div class="match-grid" id="match-grid"></div>
+    <div style="text-align:center;">
+      <button class="btn" onclick="startMatch()">🔀 Нова гра</button>
+    </div>
+    <div class="result-screen" id="match-done">
+      <div class="divider"></div>
+      <h2>✓ Готово!</h2>
+      <p>Всі пари знайдено!</p>
+      <button class="btn primary" onclick="startMatch()">Ще раз</button>
+    </div>
+  </div>
+
+  <!-- BROWSE MODE -->
+  <div id="browse-mode">
+    <input class="search-input" type="text" id="search-box" placeholder="Пошук слова або перекладу..." oninput="filterWords()">
+    <div class="word-list" id="word-list"></div>
+  </div>
+  <!-- ADD WORD MODE -->
+  <div id="add-mode">
+    <div class="add-form">
+      <div class="add-form-title">Нове слово</div>
+      <div class="add-fields">
+        <div class="field-group">
+          <label class="field-label">Слово (англійською)</label>
+          <input class="field-input" id="add-en" type="text" placeholder="наприклад: Resilient" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Переклад (українською)</label>
+          <input class="field-input" id="add-ua" type="text" placeholder="наприклад: стійкий" autocomplete="off">
+        </div>
+        <div class="field-group field-group--full">
+          <label class="field-label">Визначення (англійською)</label>
+          <input class="field-input" id="add-def" type="text" placeholder="наприклад: able to recover quickly from difficulties" autocomplete="off">
+        </div>
+      </div>
+      <div class="add-actions">
+        <button class="btn primary" onclick="addWord()">Додати слово</button>
+        <span class="add-msg" id="add-msg"></span>
+      </div>
+    </div>
+
+    <div class="custom-header">
+      <div class="custom-header-left">
+        <span class="custom-title">Мої слова</span>
+        <span class="custom-count" id="custom-count">0</span>
+      </div>
+      <button class="btn btn-danger" id="clear-custom-btn" onclick="clearCustomWords()" style="display:none">Видалити всі</button>
+    </div>
+    <div class="custom-list" id="custom-list">
+      <div class="custom-empty" id="custom-empty">Ще немає доданих слів</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const words = [
+  // Original 103 words
+  {en:"Achieve",ua:"досягати",def:"to successfully reach a goal"},
+  {en:"Advantage",ua:"перевага",def:"something that helps you succeed"},
+  {en:"Ancient",ua:"стародавній",def:"very old or from a long time ago"},
+  {en:"Anxious",ua:"стривожений",def:"worried or nervous about something"},
+  {en:"Appropriate",ua:"відповідний",def:"correct or suitable for a situation"},
+  {en:"Attempt",ua:"спроба",def:"to try to do something"},
+  {en:"Benefit",ua:"користь",def:"a good or helpful result"},
+  {en:"Brilliant",ua:"блискучий",def:"very intelligent or impressive"},
+  {en:"Calm",ua:"спокійний",def:"peaceful and relaxed"},
+  {en:"Challenge",ua:"виклик",def:"a difficult task or problem"},
+  {en:"Citizen",ua:"громадянин",def:"a person who legally belongs to a country"},
+  {en:"Comfortable",ua:"зручний",def:"feeling relaxed and free from pain"},
+  {en:"Communicate",ua:"спілкуватися",def:"to share information or ideas"},
+  {en:"Compare",ua:"порівнювати",def:"to examine differences and similarities"},
+  {en:"Confident",ua:"впевнений",def:"sure about your abilities"},
+  {en:"Consider",ua:"розглядати",def:"to think carefully about something"},
+  {en:"Convenient",ua:"зручний",def:"easy and useful for a situation"},
+  {en:"Creative",ua:"творчий",def:"good at making new ideas"},
+  {en:"Curious",ua:"допитливий",def:"wanting to learn or know more"},
+  {en:"Damage",ua:"пошкодження",def:"harm caused to something"},
+  {en:"Decision",ua:"рішення",def:"a choice you make"},
+  {en:"Delicious",ua:"смачний",def:"having a very good taste"},
+  {en:"Depend",ua:"залежати",def:"to need someone or something"},
+  {en:"Develop",ua:"розвивати",def:"to grow or improve over time"},
+  {en:"Discover",ua:"відкривати",def:"to find something new"},
+  {en:"Effort",ua:"зусилля",def:"hard work to achieve something"},
+  {en:"Encourage",ua:"заохочувати",def:"to give support or confidence"},
+  {en:"Environment",ua:"довкілля",def:"the natural world around us"},
+  {en:"Essential",ua:"необхідний",def:"extremely important"},
+  {en:"Experience",ua:"досвід",def:"knowledge gained from doing something"},
+  {en:"Familiar",ua:"знайомий",def:"well known to you"},
+  {en:"Flexible",ua:"гнучкий",def:"able to change easily"},
+  {en:"Forecast",ua:"прогноз",def:"a prediction about the future"},
+  {en:"Friendly",ua:"дружній",def:"kind and pleasant to others"},
+  {en:"Generous",ua:"щедрий",def:"willing to give or share"},
+  {en:"Gradually",ua:"поступово",def:"slowly over time"},
+  {en:"Harmful",ua:"шкідливий",def:"causing damage or bad effects"},
+  {en:"Honest",ua:"чесний",def:"telling the truth"},
+  {en:"Improve",ua:"покращувати",def:"to become better"},
+  {en:"Independent",ua:"незалежний",def:"free from control by others"},
+  {en:"Influence",ua:"вплив",def:"the power to affect something"},
+  {en:"Inform",ua:"інформувати",def:"to give information"},
+  {en:"Intelligent",ua:"розумний",def:"smart and quick to learn"},
+  {en:"Journey",ua:"подорож",def:"a trip from one place to another"},
+  {en:"Knowledge",ua:"знання",def:"information and understanding"},
+  {en:"Landscape",ua:"краєвид",def:"the appearance of natural scenery"},
+  {en:"Likely",ua:"ймовірний",def:"probably going to happen"},
+  {en:"Maintain",ua:"підтримувати",def:"to keep something in good condition"},
+  {en:"Manage",ua:"керувати",def:"to control or organize something"},
+  {en:"Measure",ua:"вимірювати",def:"to find the size or amount of something"},
+  {en:"Mention",ua:"згадувати",def:"to speak briefly about something"},
+  {en:"Modern",ua:"сучасний",def:"related to the present time"},
+  {en:"Necessary",ua:"необхідний",def:"needed or required"},
+  {en:"Observe",ua:"спостерігати",def:"to watch carefully"},
+  {en:"Opportunity",ua:"можливість",def:"a chance to do something"},
+  {en:"Ordinary",ua:"звичайний",def:"normal and not special"},
+  {en:"Organize",ua:"організовувати",def:"to arrange things in order"},
+  {en:"Patient",ua:"терплячий",def:"able to wait calmly"},
+  {en:"Perform",ua:"виконувати",def:"to do an action or task"},
+  {en:"Popular",ua:"популярний",def:"liked by many people"},
+  {en:"Positive",ua:"позитивний",def:"good or hopeful"},
+  {en:"Powerful",ua:"потужний",def:"having great strength or influence"},
+  {en:"Predict",ua:"передбачати",def:"to say what will happen in the future"},
+  {en:"Prepare",ua:"готуватися",def:"to get ready for something"},
+  {en:"Prevent",ua:"запобігати",def:"to stop something from happening"},
+  {en:"Produce",ua:"виробляти",def:"to make or create something"},
+  {en:"Protect",ua:"захищати",def:"to keep safe from harm"},
+  {en:"Provide",ua:"надавати",def:"to give something needed"},
+  {en:"Purpose",ua:"мета",def:"the reason for doing something"},
+  {en:"Quality",ua:"якість",def:"how good or bad something is"},
+  {en:"Recommend",ua:"рекомендувати",def:"to suggest something"},
+  {en:"Reduce",ua:"зменшувати",def:"to make smaller or less"},
+  {en:"Refuse",ua:"відмовляти",def:"to say no to something"},
+  {en:"Relationship",ua:"стосунки",def:"the connection between people"},
+  {en:"Reliable",ua:"надійний",def:"able to be trusted"},
+  {en:"Require",ua:"вимагати",def:"to need something"},
+  {en:"Respect",ua:"повага",def:"admiration for someone or something"},
+  {en:"Responsibility",ua:"відповідальність",def:"something you must take care of"},
+  {en:"Result",ua:"результат",def:"the final effect or outcome"},
+  {en:"Routine",ua:"рутина",def:"something done regularly"},
+  {en:"Satisfied",ua:"задоволений",def:"happy because something is good enough"},
+  {en:"Sensitive",ua:"чутливий",def:"easily affected emotionally or physically"},
+  {en:"Serious",ua:"серйозний",def:"important and needing attention"},
+  {en:"Similar",ua:"схожий",def:"almost the same"},
+  {en:"Solution",ua:"рішення",def:"an answer to a problem"},
+  {en:"Specific",ua:"конкретний",def:"clear and exact"},
+  {en:"Strength",ua:"сила",def:"physical or mental power"},
+  {en:"Successful",ua:"успішний",def:"having good results"},
+  {en:"Support",ua:"підтримка",def:"help or encouragement"},
+  {en:"Survive",ua:"виживати",def:"to stay alive"},
+  {en:"Temporary",ua:"тимчасовий",def:"lasting for a short time"},
+  {en:"Traditional",ua:"традиційний",def:"following old customs or habits"},
+  {en:"Travel",ua:"подорожувати",def:"to go from one place to another"},
+  {en:"Typical",ua:"типовий",def:"normal for a type of person or thing"},
+  {en:"Unique",ua:"унікальний",def:"special and different from others"},
+  {en:"Useful",ua:"корисний",def:"helpful or practical"},
+  {en:"Value",ua:"цінність",def:"the importance of something"},
+  {en:"Variety",ua:"різноманіття",def:"a range of different things"},
+  {en:"Visible",ua:"видимий",def:"able to be seen"},
+  {en:"Volunteer",ua:"волонтер",def:"a person who helps without payment"},
+  {en:"Wealthy",ua:"заможний",def:"having a lot of money"},
+  {en:"Wise",ua:"мудрий",def:"showing good judgment"},
+  {en:"Wonder",ua:"здивування",def:"a feeling of surprise and admiration"},
+  // 50 additional B2 words
+  {en:"Acknowledge",ua:"визнавати",def:"to accept or admit that something is true"},
+  {en:"Ambiguous",ua:"неоднозначний",def:"having more than one possible meaning"},
+  {en:"Assert",ua:"стверджувати",def:"to state something confidently and forcefully"},
+  {en:"Assumption",ua:"припущення",def:"something believed to be true without proof"},
+  {en:"Contradict",ua:"суперечити",def:"to say the opposite of what someone else said"},
+  {en:"Consequence",ua:"наслідок",def:"a result or effect of an action"},
+  {en:"Contemplate",ua:"роздумувати",def:"to think deeply about something"},
+  {en:"Controversial",ua:"суперечливий",def:"causing disagreement or strong opinions"},
+  {en:"Convince",ua:"переконувати",def:"to make someone believe or agree"},
+  {en:"Crucial",ua:"вирішальний",def:"extremely important for the outcome"},
+  {en:"Dedicate",ua:"присвячувати",def:"to give time or effort to a purpose"},
+  {en:"Distinction",ua:"відмінність",def:"a clear difference between things"},
+  {en:"Dominant",ua:"домінуючий",def:"having the most power or influence"},
+  {en:"Elaborate",ua:"детально пояснювати",def:"to give more details or information"},
+  {en:"Eliminate",ua:"усувати",def:"to completely remove or get rid of"},
+  {en:"Emphasize",ua:"наголошувати",def:"to give special importance to something"},
+  {en:"Evaluate",ua:"оцінювати",def:"to judge the value or quality of something"},
+  {en:"Evolve",ua:"еволюціонувати",def:"to develop gradually over time"},
+  {en:"Explicit",ua:"чіткий",def:"stated clearly and in detail"},
+  {en:"Foundation",ua:"основа",def:"the basis on which something is built"},
+  {en:"Fundamental",ua:"фундаментальний",def:"forming the essential base of something"},
+  {en:"Generate",ua:"генерувати",def:"to produce or create something"},
+  {en:"Hypothesis",ua:"гіпотеза",def:"an idea tested through investigation"},
+  {en:"Identical",ua:"однаковий",def:"exactly the same in every way"},
+  {en:"Implement",ua:"впроваджувати",def:"to put a plan or decision into effect"},
+  {en:"Implicit",ua:"неявний",def:"suggested but not directly stated"},
+  {en:"Inevitable",ua:"неминучий",def:"certain to happen and cannot be prevented"},
+  {en:"Initiative",ua:"ініціатива",def:"the ability to act independently"},
+  {en:"Interpret",ua:"інтерпретувати",def:"to explain the meaning of something"},
+  {en:"Investigate",ua:"досліджувати",def:"to examine carefully to find the truth"},
+  {en:"Justify",ua:"виправдовувати",def:"to show that something is right or reasonable"},
+  {en:"Legitimate",ua:"законний",def:"allowed by law or accepted as correct"},
+  {en:"Manipulate",ua:"маніпулювати",def:"to control someone or something cleverly"},
+  {en:"Motivation",ua:"мотивація",def:"a reason for acting in a particular way"},
+  {en:"Neutral",ua:"нейтральний",def:"not supporting either side in a dispute"},
+  {en:"Objective",ua:"об'єктивний",def:"not influenced by personal feelings"},
+  {en:"Perceive",ua:"сприймати",def:"to become aware of through the senses"},
+  {en:"Perspective",ua:"перспектива",def:"a particular way of thinking about something"},
+  {en:"Precise",ua:"точний",def:"exact and accurate in detail"},
+  {en:"Prioritize",ua:"розставляти пріоритети",def:"to deal with things in order of importance"},
+  {en:"Principle",ua:"принцип",def:"a fundamental belief or rule guiding behavior"},
+  {en:"Profound",ua:"глибокий",def:"very great or intense; having deep meaning"},
+  {en:"Regardless",ua:"незважаючи",def:"despite what is happening or what may happen"},
+  {en:"Significant",ua:"значний",def:"important enough to have an effect"},
+  {en:"Stimulate",ua:"стимулювати",def:"to encourage interest or activity"},
+  {en:"Subsequent",ua:"наступний",def:"coming after something in time or order"},
+  {en:"Substantial",ua:"суттєвий",def:"of great importance, size, or value"},
+  {en:"Underlying",ua:"основний",def:"important but not immediately obvious"},
+  {en:"Virtually",ua:"практично",def:"nearly or almost completely"},
+  {en:"Widespread",ua:"широко розповсюджений",def:"found or distributed over a large area"},
+];
+
+// ── STATE ──
+let fcIndex = 0;
+let fcOrder = [...Array(words.length).keys()];
+let seenCards = new Set();
+let quizIndex = 0;
+let quizScore = 0;
+let quizStreak = 0;
+let bestStreak = 0;
+let quizAnswered = false;
+let matchSelected = null;
+let matchPairs = [];
+let matchMatched = 0;
+
+// ── LOAD CUSTOM WORDS FROM localStorage ──
+function loadCustomWords() {
+  try {
+    const saved = localStorage.getItem('vocab_custom_words');
+    if (saved) {
+      const custom = JSON.parse(saved);
+      custom.forEach(w => words.push(w));
+    }
+  } catch(e) {}
+}
+
+function saveCustomWords() {
+  try {
+    const base = 150; // original word count
+    const custom = words.slice(base);
+    localStorage.setItem('vocab_custom_words', JSON.stringify(custom));
+  } catch(e) {}
+}
+
+// ── UTILS ──
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function getRandom(arr, n, exclude=[]) {
+  const pool = arr.filter((_,i)=>!exclude.includes(i));
+  return shuffle([...pool]).slice(0,n);
+}
+
+function updateTotalStat() {
+  document.getElementById('stat-total').textContent = words.length;
+  // update header meta
+  const metas = document.querySelectorAll('.header-meta p');
+  if(metas[0]) metas[0].textContent = words.length + ' слів';
+}
+
+function switchMode(m) {
+  ['flashcard','quiz','match','browse','add'].forEach(id=>{
+    document.getElementById(id+'-mode').style.display='none';
+  });
+  document.getElementById(m+'-mode').style.display='block';
+  document.querySelectorAll('.mode-btn').forEach((b,i)=>{
+    b.classList.toggle('active', ['flashcard','quiz','match','browse','add'][i]===m);
+  });
+  if(m==='quiz') startQuiz();
+  if(m==='match') startMatch();
+  if(m==='browse') renderBrowse();
+  if(m==='add') renderCustomList();
+}
+
+// ── FLASHCARD ──
+function renderCard() {
+  const w = words[fcOrder[fcIndex]];
+  document.getElementById('fc-word').textContent = w.en;
+  document.getElementById('fc-def').textContent = w.def;
+  document.getElementById('fc-trans').textContent = w.ua;
+  document.getElementById('fc-def2').textContent = w.def;
+  document.getElementById('fc-counter').textContent = `${fcIndex+1} / ${words.length}`;
+  document.getElementById('fc-card').classList.remove('flipped');
+  const pct = ((fcIndex+1)/words.length*100).toFixed(1);
+  document.getElementById('fc-progress').style.width = pct+'%';
+  seenCards.add(fcOrder[fcIndex]);
+  document.getElementById('stat-seen').textContent = seenCards.size;
+}
+
+function flipCard() {
+  document.getElementById('fc-card').classList.toggle('flipped');
+}
+
+function nextCard() {
+  fcIndex = (fcIndex+1) % words.length;
+  renderCard();
+}
+
+function prevCard() {
+  fcIndex = (fcIndex-1+words.length) % words.length;
+  renderCard();
+}
+
+function shuffleCards() {
+  fcOrder = shuffle([...Array(words.length).keys()]);
+  fcIndex=0;
+  renderCard();
+}
+
+function resetCards() {
+  fcOrder = [...Array(words.length).keys()];
+  fcIndex=0;
+  renderCard();
+}
+
+// ── QUIZ ──
+function startQuiz() {
+  quizIndex=0; quizScore=0; quizStreak=0;
+  fcOrder = shuffle([...Array(words.length).keys()]);
+  document.getElementById('qz-done').style.display='none';
+  document.getElementById('qz-next').style.display='none';
+  document.getElementById('qz-result').textContent='';
+  renderQuiz();
+}
+
+function renderQuiz() {
+  if(quizIndex>=words.length){
+    document.getElementById('qz-done').style.display='block';
+    document.getElementById('qz-score-text').textContent = `${quizScore} / ${words.length}`;
+    const pct=Math.round(quizScore/words.length*100);
+    document.getElementById('qz-score-sub').textContent = `${pct}% правильних відповідей`;
+    document.getElementById('stat-score').textContent = pct+'%';
+    return;
+  }
+  quizAnswered = false;
+  const wi = fcOrder[quizIndex];
+  const w = words[wi];
+  document.getElementById('qz-word').textContent = w.en;
+  document.getElementById('qz-result').textContent = '';
+  document.getElementById('qz-result').className = 'quiz-result';
+  document.getElementById('qz-next').style.display='none';
+
+  const pct = (quizIndex/words.length*100).toFixed(1);
+  document.getElementById('qz-progress').style.width = pct+'%';
+
+  const wrong = getRandom(words, 3, [wi]);
+  const options = shuffle([{text:w.ua, correct:true}, ...wrong.map(x=>({text:x.ua,correct:false}))]);
+
+  const cont = document.getElementById('qz-options');
+  cont.innerHTML='';
+  options.forEach(opt=>{
+    const b = document.createElement('button');
+    b.className='quiz-opt';
+    b.textContent = opt.text;
+    b.onclick = () => answerQuiz(b, opt.correct, w.ua);
+    cont.appendChild(b);
+  });
+}
+
+function answerQuiz(btn, correct, correctText) {
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const res = document.getElementById('qz-result');
+  if(correct) {
+    btn.classList.add('correct');
+    quizScore++;
+    quizStreak++;
+    if(quizStreak>bestStreak) bestStreak=quizStreak;
+    document.getElementById('stat-streak').textContent = bestStreak;
+    res.className='quiz-result correct';
+    res.textContent = '✓ Правильно!';
+  } else {
+    btn.classList.add('wrong');
+    quizStreak=0;
+    res.className='quiz-result wrong';
+    res.textContent = `✗ Правильна відповідь: ${correctText}`;
+    document.querySelectorAll('.quiz-opt').forEach(b=>{
+      if(b.textContent===correctText) b.classList.add('correct');
+    });
+  }
+  document.querySelectorAll('.quiz-opt').forEach(b=>b.disabled=true);
+  document.getElementById('qz-next').style.display='inline-block';
+}
+
+function nextQuiz() {
+  quizIndex++;
+  renderQuiz();
+}
+
+// ── MATCH ──
+function startMatch() {
+  document.getElementById('match-done').style.display='none';
+  matchSelected=null; matchMatched=0;
+  const indices = shuffle([...Array(words.length).keys()]).slice(0,8);
+  const enItems = indices.map(i=>({text:words[i].en, idx:i, type:'en'}));
+  const uaItems = indices.map(i=>({text:words[i].ua, idx:i, type:'ua'}));
+  matchPairs = shuffle([...enItems,...uaItems]);
+
+  const grid = document.getElementById('match-grid');
+  grid.innerHTML='';
+  matchPairs.forEach((item,pos)=>{
+    const c = document.createElement('div');
+    c.className='match-card';
+    c.textContent=item.text;
+    c.dataset.idx=item.idx;
+    c.dataset.type=item.type;
+    c.dataset.pos=pos;
+    c.onclick=()=>selectMatch(c,item);
+    grid.appendChild(c);
+  });
+}
+
+function selectMatch(el, item) {
+  if(el.classList.contains('matched')) return;
+  if(!matchSelected) {
+    matchSelected={el,item};
+    el.classList.add('selected');
+    return;
+  }
+  const prev = matchSelected;
+  matchSelected=null;
+  prev.el.classList.remove('selected');
+  if(prev.item.idx===item.idx && prev.item.type!==item.type) {
+    prev.el.classList.add('matched');
+    el.classList.add('matched');
+    matchMatched++;
+    if(matchMatched===8) {
+      setTimeout(()=>{ document.getElementById('match-done').style.display='block'; },400);
+    }
+  } else {
+    el.classList.add('wrong-flash');
+    prev.el.classList.add('wrong-flash');
+    setTimeout(()=>{
+      el.classList.remove('wrong-flash');
+      prev.el.classList.remove('wrong-flash');
+    },450);
+  }
+}
+
+// ── BROWSE ──
+function renderBrowse(filter='') {
+  const list = document.getElementById('word-list');
+  list.innerHTML='';
+  const f = filter.toLowerCase();
+  words.filter(w=>w.en.toLowerCase().includes(f)||w.ua.toLowerCase().includes(f)||w.def.toLowerCase().includes(f))
+    .forEach(w=>{
+      const d=document.createElement('div');
+      d.className='word-item';
+      d.innerHTML=`<span class="en">${w.en}</span><span class="ua">${w.ua}</span><span class="def">${w.def}</span>`;
+      list.appendChild(d);
+    });
+}
+
+function filterWords() {
+  renderBrowse(document.getElementById('search-box').value);
+}
+
+// ── ADD WORD ──
+function addWord() {
+  const en = document.getElementById('add-en').value.trim();
+  const ua = document.getElementById('add-ua').value.trim();
+  const def = document.getElementById('add-def').value.trim();
+  const msg = document.getElementById('add-msg');
+
+  if(!en || !ua) {
+    msg.textContent = '✗ Заповніть слово та переклад';
+    msg.className = 'add-msg err';
+    setTimeout(()=>{ msg.textContent=''; }, 2500);
+    return;
+  }
+
+  // check duplicate
+  if(words.some(w => w.en.toLowerCase() === en.toLowerCase())) {
+    msg.textContent = '✗ Це слово вже є в списку';
+    msg.className = 'add-msg err';
+    setTimeout(()=>{ msg.textContent=''; }, 2500);
+    return;
+  }
+
+  const newWord = { en, ua, def: def || 'no definition provided', custom: true };
+  words.push(newWord);
+  fcOrder = [...Array(words.length).keys()];
+  saveCustomWords();
+  updateTotalStat();
+
+  document.getElementById('add-en').value = '';
+  document.getElementById('add-ua').value = '';
+  document.getElementById('add-def').value = '';
+  document.getElementById('add-en').focus();
+
+  msg.textContent = `✓ «${en}» додано!`;
+  msg.className = 'add-msg ok';
+  setTimeout(()=>{ msg.textContent=''; }, 2500);
+
+  renderCustomList();
+}
+
+function deleteCustomWord(idx) {
+  words.splice(idx, 1);
+  fcOrder = [...Array(words.length).keys()];
+  if(fcIndex >= words.length) fcIndex = words.length - 1;
+  saveCustomWords();
+  updateTotalStat();
+  renderCustomList();
+}
+
+function clearCustomWords() {
+  if(!confirm('Видалити всі власні слова?')) return;
+  const base = 150;
+  words.splice(base);
+  fcOrder = [...Array(words.length).keys()];
+  fcIndex = Math.min(fcIndex, words.length - 1);
+  saveCustomWords();
+  updateTotalStat();
+  renderCustomList();
+}
+
+function renderCustomList() {
+  const base = 150;
+  const custom = words.slice(base);
+  const list = document.getElementById('custom-list');
+  const empty = document.getElementById('custom-empty');
+  const countEl = document.getElementById('custom-count');
+  const clearBtn = document.getElementById('clear-custom-btn');
+
+  countEl.textContent = custom.length;
+  clearBtn.style.display = custom.length > 0 ? 'inline-block' : 'none';
+
+  list.innerHTML = '';
+
+  if(custom.length === 0) {
+    list.appendChild(empty);
+    empty.style.display = 'block';
+    return;
+  }
+
+  custom.forEach((w, i) => {
+    const realIdx = base + i;
+    const item = document.createElement('div');
+    item.className = 'custom-word-item';
+    item.innerHTML = `
+      <div class="custom-word-info">
+        <div class="custom-word-en">${w.en}</div>
+        <div class="custom-word-ua">${w.ua}</div>
+        <div class="custom-word-def">${w.def}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteCustomWord(${realIdx})" title="Видалити">×</button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+// Allow Enter key to submit
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && document.getElementById('add-mode').style.display !== 'none') {
+    const active = document.activeElement;
+    if(['add-en','add-ua','add-def'].includes(active.id)) addWord();
+  }
+});
+
+// ── INIT ──
+loadCustomWords();
+fcOrder = [...Array(words.length).keys()];
+updateTotalStat();
+renderCard();
+</script>
+</body>
+</html>
